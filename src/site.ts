@@ -22,7 +22,7 @@ export const origin = 'https://moodpixels.dhruvsaija.in';
 export const googleSiteVerification = '';
 export const owner = 'Dhruv Saija';
 export const jurisdiction = 'Gujarat, India';
-export const lastUpdated = '27 September 2026';
+export const lastUpdated = '25 December 2026';
 
 /**
  * Fixed rather than `new Date().getFullYear()`. The footer is server-rendered at
@@ -46,7 +46,7 @@ export const pages: Record<PageId, PageMeta> = {
     path: '/',
     title: 'MoodPixels — A little space for how you feel',
     description:
-      'A private, offline mood journal for Android. Log how your day felt, watch a year fill with color, and keep every entry on your own device. No account, no cloud, no ads.',
+      'A private, offline mood journal for Android. Log how your day felt, watch a year fill with color, and keep your journal on your own phone. No account, no cloud sync, no ads.',
     indexed: true,
   },
   privacy: {

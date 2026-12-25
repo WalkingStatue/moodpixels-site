@@ -17,6 +17,25 @@ const SRX = 8.6; // sclera radius x
 const SRY = 9.6; // sclera radius y
 const PR = 4.6; // pupil radius
 
+/**
+ * The part of an eye above a line, given the line's height at the eye's left and
+ * right edges. Following the eye's own outline matters: the face behind is
+ * shaded, so a flat lid reaching past the eye shows up as a square patch.
+ */
+function lidPath(cx: number, rx: number, ry: number, left: number, right: number): string {
+  const a = rx + 0.4;
+  const b = ry + 0.4;
+  const middle = (left + right) / 2 - Y;
+  const slope = (right - left) / (2 * rx);
+  // Where the line crosses the oval x²/a² + y²/b² = 1.
+  const qa = 1 / a ** 2 + slope ** 2 / b ** 2;
+  const qb = (2 * middle * slope) / b ** 2;
+  const qc = middle ** 2 / b ** 2 - 1;
+  const root = Math.sqrt(Math.max(0, qb ** 2 - 4 * qa * qc));
+  const point = (x: number) => `${(cx + x).toFixed(2)},${(Y + middle + slope * x).toFixed(2)}`;
+  return `M${point((-qb - root) / (2 * qa))} A${a},${b} 0 ${middle > 0 ? 1 : 0} 1 ${point((-qb + root) / (2 * qa))} Z`;
+}
+
 type LidKind = 'none' | 'heavy' | 'half' | 'angryL' | 'angryR' | 'droopL' | 'droopR';
 
 /**
@@ -56,7 +75,7 @@ function EyeBall({
     lidShape = (
       <G>
         <Path
-          d={`M${cx - rx - 0.5},${Y - ry - 1} H${cx + rx + 0.5} V${Y - cut} Q${cx},${Y - cut + 3} ${cx - rx - 0.5},${Y - cut} Z`}
+          d={lidPath(cx, rx, ry, Y - cut + 1, Y - cut + 1)}
           fill={palette.face}
         />
         <Path
@@ -75,7 +94,7 @@ function EyeBall({
     lidShape = (
       <G>
         <Path
-          d={`M${outer},${Y - ry - 1} H${inner} V${Y + ry * 0.15} L${outer},${Y - ry * 0.55} Z`}
+          d={lid === 'angryL' ? lidPath(cx, rx, ry, Y - ry * 0.55, Y + ry * 0.15) : lidPath(cx, rx, ry, Y + ry * 0.15, Y - ry * 0.55)}
           fill={palette.face}
         />
         <Path
@@ -94,7 +113,7 @@ function EyeBall({
     lidShape = (
       <G>
         <Path
-          d={`M${outer},${Y - ry - 1} H${inner} V${Y - ry * 0.62} L${outer},${Y + ry * 0.1} Z`}
+          d={lid === 'droopL' ? lidPath(cx, rx, ry, Y + ry * 0.1, Y - ry * 0.62) : lidPath(cx, rx, ry, Y - ry * 0.62, Y + ry * 0.1)}
           fill={palette.face}
         />
         <Path

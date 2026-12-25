@@ -1,3 +1,4 @@
+import { HSL_BY_EMOTION } from './moodColors';
 import type { EmotionName } from './types';
 
 /**
@@ -55,5 +56,15 @@ const labelMap: Record<string, EmotionName> = {
  * Returns undefined for unrecognised labels so the caller can fall back.
  */
 export function labelToEmotion(label: string): EmotionName | undefined {
-  return labelMap[label.toLowerCase().trim()];
+  const key = label.toLowerCase().trim();
+  return Object.hasOwn(labelMap, key) ? labelMap[key] : undefined;
+}
+
+/**
+ * The face for a mood row. A backup can hold a name this version does not
+ * know, so the stored value is checked before the label is tried.
+ */
+export function emotionFor(stored: string | null | undefined, label: string, fallback: EmotionName = 'normal'): EmotionName {
+  if (stored && Object.hasOwn(HSL_BY_EMOTION, stored)) return stored as EmotionName;
+  return labelToEmotion(label) ?? fallback;
 }

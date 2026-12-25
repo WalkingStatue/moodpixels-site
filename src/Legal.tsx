@@ -1,28 +1,37 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle, ArrowUpRight, LifeBuoy, Mail } from 'lucide-react';
+import { MoodFace, type EmotionName } from './moodface';
 import { androidPreview, jurisdiction, lastUpdated, owner, supportEmail } from './site';
 
 /** Shared chrome for the long-form pages: title block, table of contents, prose column. */
 function Document({
   title,
+  mood,
+  face,
   intro,
   sections,
   children,
 }: {
   title: string;
+  /** Lights the page, like picking that mood on the home page. */
+  mood: string;
+  face: EmotionName;
   intro: ReactNode;
   sections: { id: string; heading: string }[];
   children: ReactNode;
 }) {
   return (
-    <main id="main-content" className="doc">
+    <main id="main-content" className="doc" data-mood={mood}>
       <header className="doc-hero">
-        <div className="shell">
-          <p className="pill">
-            <span className="tiny-pixel" aria-hidden="true" /> Last updated {lastUpdated}
-          </p>
-          <h1>{title}</h1>
-          <div className="lede">{intro}</div>
+        <div className="shell doc-hero-inner">
+          <div>
+            <h1>{title}</h1>
+            <div className="lede">{intro}</div>
+            <p className="doc-date">Last updated {lastUpdated}</p>
+          </div>
+          <span className="doc-face" aria-hidden="true">
+            <MoodFace emotion={face} size={168} />
+          </span>
         </div>
       </header>
       <div className="shell doc-main">
@@ -79,11 +88,13 @@ export function Privacy() {
   return (
     <Document
       title="Privacy Policy"
+      mood="calm"
+      face="calm"
       intro={
         <p>
-          MoodPixels is built so that your mood journal never leaves your device. This policy explains the
-          small amount of information that is involved anyway — when you install the app, receive an
-          update, create a backup, or visit this website.
+          MoodPixels keeps your mood journal on your phone and never sends it to us. This policy explains the
+          information that is involved anyway: when you install the app, receive an update, back up your
+          phone or your journal, or visit this website.
         </p>
       }
       sections={PRIVACY_SECTIONS}
@@ -91,8 +102,8 @@ export function Privacy() {
       <Section id="summary" heading="The short version">
         <ul className="doc-summary">
           <li>
-            <strong>Your journal stays on your phone.</strong> Moods, notes, custom mood definitions, and
-            settings live in a local database. We never receive them.
+            <strong>Your journal stays on your phone.</strong> Moods, notes, tags, letters, and settings
+            are stored there. We never receive them.
           </li>
           <li>
             <strong>There is no account.</strong> No sign-up, no password, no profile on a server.
@@ -102,11 +113,16 @@ export function Privacy() {
             this website.
           </li>
           <li>
-            <strong>We do not sell, rent, or share personal data</strong> — we do not hold any to sell.
+            <strong>We do not sell or rent personal data.</strong> The only personal data we may hold is your
+            tester email address and any messages you send us.
           </li>
           <li>
             <strong>Backups are yours.</strong> You choose whether to make one, whether to encrypt it, and
             where it goes.
+          </li>
+          <li>
+            <strong>Android may back up your phone.</strong> If you use Google’s device backup, it can include
+            MoodPixels. You control that in Android settings.
           </li>
         </ul>
         <p className="doc-note">
@@ -128,24 +144,36 @@ export function Privacy() {
 
       <Section id="on-device" heading="What stays on your device">
         <p>
-          The following are created by you and stored locally in an app-private SQLite database. They are
-          not transmitted to us or to anyone else, and they are removed when you uninstall the app or clear
-          its data:
+          The following are created by you and stored in the app’s private storage on your phone. The app
+          does not send them to us or to anyone else, and they are removed from the phone when you uninstall
+          the app or clear its data:
         </p>
         <ul>
           <li>Mood entries: the date, the moods you logged, and the order you put them in.</li>
-          <li>Notes you attach to a day.</li>
+          <li>Notes and tags you attach to a day.</li>
+          <li>Letters you write to yourself, and when each one opens.</li>
           <li>
             Mood definitions: labels, colors, faces, sort order, and which built-in moods you have edited or
             archived.
           </li>
-          <li>Your profile face and the accent color derived from it.</li>
+          <li>The name you give the app, if any, your profile face, and the color your theme is based on.</li>
           <li>
-            Preferences: theme, week start, reminder time, backup reminder, and whether the app lock is on.
+            Preferences: theme, week start, reminder time, the date of your last backup, widget settings, and whether the
+            app lock is on.
           </li>
         </ul>
         <p>
-          Because there is no cloud journal, there is no server-side copy of any of this for us to access,
+          If you add a MoodPixels widget, the app hands your home screen what that widget shows, such as your year in color or today’s mood. Anyone who can see your home screen can see it. Notes stay off
+          widgets unless you turn them on, and the app lock hides your moods on widgets unless you allow them.
+        </p>
+        <h3>Android’s own backup</h3>
+        <p>
+          Android can back up app data to your Google account and copy it to a new phone during setup. If
+          that is turned on, it can include your MoodPixels journal. This is done by Android and Google, not
+          by us, and we cannot see it. You can turn it off in your phone’s backup settings.
+        </p>
+        <p>
+          Because there is no cloud journal, we hold no copy of any of this to access,
           disclose, or be compelled to produce.
         </p>
       </Section>
@@ -153,11 +181,11 @@ export function Privacy() {
       <Section id="not-collected" heading="What we do not collect">
         <p>To be unambiguous, MoodPixels does not:</p>
         <ul>
-          <li>collect your name, email address, or phone number in the app;</li>
-          <li>include an analytics, telemetry, attribution, or crash-reporting SDK;</li>
+          <li>send us your name, email address, or phone number from the app;</li>
+          <li>include an advertising, behavior-analytics, or attribution SDK (the update service described below does receive limited technical information);</li>
           <li>display advertising or embed advertising identifiers;</li>
           <li>track you across other apps or websites;</li>
-          <li>read your contacts, location, calendar, photos, or files; or</li>
+          <li>read your contacts, location, calendar, photos, or files, except a backup file you choose to import; or</li>
           <li>sell, rent, or trade personal data.</li>
         </ul>
         <p>
@@ -169,8 +197,8 @@ export function Privacy() {
 
       <Section id="backups" heading="Backups you create">
         <p>
-          You can export your journal as a JSON file. Exporting is always something you initiate; the app
-          never backs up on its own or in the background.
+          You can export your journal as a JSON file. Exporting is always something you start; the app never
+          makes one of these files on its own. Android’s device backup, described above, is separate.
         </p>
         <p>
           When you set a passphrase, the file is encrypted on your device before it is written: the key is
@@ -183,29 +211,49 @@ export function Privacy() {
           You choose the destination through your device’s share sheet. Once the file leaves the app, it is
           governed by whatever service or storage you send it to, and that provider’s own privacy practices
           apply. An unencrypted backup is plain, readable text; we strongly recommend a passphrase if the
-          file will pass through cloud storage, email, or a messaging app.
+          file will pass through cloud storage, email, or a messaging app. It also contains the text of letters
+          that are still sealed.
+        </p>
+        <p>
+          The app keeps a private working copy of an export until you confirm that you saved it, or until you
+          export again. Images you save or share also leave the app: your gallery app may back them up, and
+          anyone you send them to can keep them.
         </p>
       </Section>
 
       <Section id="third-parties" heading="Updates, testing, and third parties">
         <p>
-          MoodPixels itself has no backend, but two services are involved in getting the app onto your phone
-          and keeping it current. Neither one receives your journal entries, notes, or mood data.
+          MoodPixels itself has no backend, but these services are involved in getting the app onto your
+          phone and keeping it current. The app does not send any of them your journal.
         </p>
         <h3>Expo Application Services (app updates)</h3>
         <p>
-          Installed builds check for over-the-air JavaScript updates from Expo’s update service. To deliver
-          an update, that service necessarily processes technical request information such as your IP
-          address, app version, and runtime version. This is operated by Expo (650 Industries, Inc.) under
+          Each time the app starts, and when you tap “Check for updates”, it asks Expo’s update service whether
+          there is an update. The request includes your IP address, a random ID for this installation, and which
+          version and update you are running. If an update recently failed to start, it can also include that
+          update’s ID and a short technical error message. The ID lets Expo tell installations apart. We do not
+          link it to you, and none of this includes your journal. This is operated by Expo (650 Industries, Inc.) under
           its own privacy policy.
+        </p>
+        <h3>GitHub (new versions of the app)</h3>
+        <p>
+          When you tap “Check for updates”, the app may ask GitHub whether there is a newer version, and
+          download it from there if you agree. GitHub processes standard request information, such as your IP
+          address, under its own privacy statement.
+        </p>
+        <h3>Firebase Cloud Messaging (update alerts)</h3>
+        <p>
+          Preview builds include Firebase Cloud Messaging, a Google service, to deliver update alerts. It is
+          off until you turn on “Update notifications”, but the service may register an identifier for the
+          installed app with Google when the app starts. The alerts contain nothing from your journal. Turning them off stops the alerts but does not delete that
+          identifier.
         </p>
         <h3>Firebase App Distribution (preview testing)</h3>
         <p>
           The Android preview is distributed through Firebase App Distribution, a Google service. If you
           join the preview, you provide an email address to Google in order to be invited and to download
           builds, and Google processes device and installation information to deliver them. That email
-          address identifies you as a tester; it is not linked to anything inside your journal, which never
-          leaves your device. Google’s handling of that data is governed by its own privacy policy.
+          address identifies you as a tester; it is not linked to anything inside your journal. Google’s handling of that data is governed by its own privacy policy.
         </p>
         <p className="doc-note">
           If you would rather not be identified as a tester, simply do not join the preview programme.
@@ -213,18 +261,25 @@ export function Privacy() {
       </Section>
 
       <Section id="permissions" heading="Device permissions">
-        <p>Every permission is optional, requested only in context, and refusable without losing core use:</p>
+        <p>MoodPixels asks for these only when you use the feature that needs them, and you can refuse any of
+          them and keep logging:</p>
         <ul>
           <li>
-            <strong>Notifications</strong> — used only for the optional daily reminder and backup reminder
-            you schedule yourself. Reminders are scheduled locally; no push service is involved.
+            <strong>Notifications</strong> — used only for the optional daily reminder you schedule yourself, and for update alerts if you turn them on in a preview build. Reminders are
+            scheduled on your phone.
           </li>
           <li>
             <strong>Photos / media library</strong> — requested only at the moment you choose to save a
-            generated image of your mood grid to your gallery. The app does not read your existing photos.
+            generated image, such as your mood grid or a poster, to your gallery. The app does not read your
+            existing photos.
           </li>
           <li>
-            <strong>Biometrics</strong> — if you enable the app lock, authentication is performed by Android.
+            <strong>Install apps</strong> — preview builds only, so that an update you chose to download can be
+            installed. Android asks you to confirm.
+          </li>
+          <li>
+            <strong>Biometrics</strong> — if you enable the app lock, Android checks your fingerprint, face, or
+            phone screen lock.
             The app receives only a success or failure result; your fingerprint or face data is never
             available to it.
           </li>
@@ -233,8 +288,15 @@ export function Privacy() {
 
       <Section id="website" heading="This website">
         <p>
-          <code>moodpixels.dhruvsaija.in</code> is a static site hosted on GitHub Pages. It sets no cookies,
-          runs no analytics or advertising scripts, and has no comment system, contact form, or login.
+          <code>moodpixels.dhruvsaija.in</code> is a static site hosted on GitHub Pages. It sets no cookies of
+          its own, runs no analytics or advertising scripts, and has no comment system, contact form, or
+          login. If you choose a light or dark theme, that choice is saved in your browser and not sent to us.
+        </p>
+        <p>
+          <code>dhruvsaija.in</code>, the developer’s personal site, is separate and does use Google Analytics
+          and Vercel Web Analytics. Its Google Analytics cookies cover the whole <code>dhruvsaija.in</code>{' '}
+          domain, so if you have visited that site, your browser also sends them when you open this one.
+          MoodPixels does not read or use them.
         </p>
         <p>
           As with any web host, GitHub processes standard server request information — including your IP
@@ -265,10 +327,10 @@ export function Privacy() {
           authority.
         </p>
         <p>
-          In practice, most of these are exercised directly in the app rather than by asking us, because we
-          hold nothing to give you: your entries are on your device, you can edit or delete any of them,
-          export them in a portable JSON format, turn reminders and the app lock off, and remove everything
-          by clearing the app’s data or uninstalling it.
+          In practice, most of these are exercised directly in the app rather than by asking us, because we do not hold your journal: your entries are on your device, you can edit or delete any of them,
+          export them in a portable JSON format, turn reminders and the app lock off, and remove the journal from this phone by clearing the app’s
+          data or uninstalling it. That does not remove backups you exported, images you saved or shared, or a
+          copy in Android’s own backup.
         </p>
         <p>
           For anything involving the preview programme — for example removing your tester email address —
@@ -280,9 +342,10 @@ export function Privacy() {
       <Section id="retention" heading="Retention">
         <p>
           Journal data is retained on your device for as long as you keep it, and is deleted when you delete
-          it or uninstall the app. We do not hold copies, so there is nothing for us to retain or purge.
-          Tester records held by Firebase App Distribution persist for as long as you remain enrolled in the
-          preview. Support email is kept only as long as needed to resolve your query and to keep a record of
+          it or uninstall the app. A copy in Android’s own backup is kept by Google under your account settings. We
+          do not hold copies, so there is nothing for us to retain or purge.
+          Google keeps tester records for Firebase App Distribution until we delete them. Email us to be removed;
+          Google may take up to 180 days to finish. Support email is kept only as long as needed to resolve your query and to keep a record of
           the exchange.
         </p>
       </Section>
@@ -290,7 +353,7 @@ export function Privacy() {
       <Section id="security" heading="Security">
         <p>
           Your journal is stored in app-private storage, which Android isolates from other applications. You
-          can add a biometric lock, and you can encrypt any backup you create with a passphrase as described
+          can add an app lock, which protects access to the app but does not encrypt the journal itself, and you can encrypt any backup you create with a passphrase as described
           above.
         </p>
         <p>
@@ -359,6 +422,8 @@ export function Terms() {
   return (
     <Document
       title="Terms of Use"
+      mood="sleepy"
+      face="sleepy"
       intro={
         <p>
           These terms govern your use of the MoodPixels app and this website, both operated by {owner} from{' '}
@@ -444,8 +509,8 @@ export function Terms() {
           <div>
             <strong>If you need to talk to someone</strong>
             <p>
-              In India, Tele-MANAS is available around the clock on <strong>14416</strong>, and the KIRAN
-              helpline on <strong>1800-599-0019</strong>. Elsewhere,{' '}
+              In India, Tele-MANAS is available around the clock on <strong>14416</strong> or{' '}
+              <strong>1800-891-4416</strong>. Elsewhere,{' '}
               <a href="https://findahelpline.com" target="_blank" rel="noreferrer">
                 findahelpline.com <ArrowUpRight size={13} />
               </a>{' '}
@@ -458,7 +523,8 @@ export function Terms() {
 
       <Section id="your-content" heading="Your content">
         <p>
-          You keep full ownership of the entries, notes, and mood definitions you create. Because they are
+          You keep full ownership of the entries, notes, tags, letters, and mood definitions you create, and of the
+          images and posters you make from them. Because they are
           stored on your device and never sent to us, we acquire no licence or right over them whatsoever. We
           cannot read, moderate, restore, or produce your content, and we will not be able to help you
           recover it if it is lost.
@@ -467,9 +533,9 @@ export function Terms() {
 
       <Section id="data-loss" heading="Backups and data loss">
         <p>
-          Your journal exists only where you keep it. It can be lost if you uninstall the app, clear its
-          data, lose or reset the device, or if the device fails. Exporting backups regularly is the only
-          protection against this, and doing so is your responsibility.
+          Your journal lives on your phone. It can be lost if you uninstall the app, clear its
+          data, lose or reset the device, or if the device fails. Android’s own backup may hold a copy, but do not rely on it. Export backups regularly; doing so is
+          your responsibility.
         </p>
         <p>
           A forgotten backup passphrase cannot be recovered or reset by anyone, including us — the passphrase
@@ -481,7 +547,8 @@ export function Terms() {
       <Section id="third-party" heading="Third-party services">
         <p>
           The preview is distributed through Firebase App Distribution (Google) and app updates are delivered
-          through Expo Application Services. Your use of those services is governed by their own terms and
+          through Expo Application Services. Newer versions may be downloaded from GitHub, and update alerts are delivered by Firebase Cloud
+          Messaging (Google). Your use of those services is governed by their own terms and
           privacy policies, and we are not responsible for them. This website is hosted on GitHub Pages.
         </p>
       </Section>
@@ -499,7 +566,8 @@ export function Terms() {
         <p>
           The MoodPixels name, logo, mood-face artwork, design, and the app’s software are owned by {owner}{' '}
           and protected by intellectual-property law. Nothing in these terms transfers any of those rights to
-          you beyond the limited licence described above.
+          you beyond the limited licence described above. The app and this site also include open-source
+          software and a font based on Onest, which stay under their own licences.
         </p>
       </Section>
 
@@ -546,8 +614,8 @@ export function Terms() {
 
       <Section id="termination" heading="Termination">
         <p>
-          You may end this agreement at any time by uninstalling the app; nothing further is required, and
-          your data goes with it. We may suspend or terminate your access to preview builds, or discontinue
+          You may end this agreement at any time by uninstalling the app; nothing further is required. This removes the journal from the app on that phone, but not backups you
+          exported, images you saved, or a copy in Android’s own backup. We may suspend or terminate your access to preview builds, or discontinue
           the preview programme, if you breach these terms or if we stop distributing the app.
         </p>
         <p>
@@ -590,6 +658,8 @@ const SUPPORT_SECTIONS = [
   { id: 'move', heading: 'Moving to a new phone' },
   { id: 'reminders', heading: 'Reminders not arriving' },
   { id: 'lock', heading: 'App lock and biometrics' },
+  { id: 'widgets', heading: 'Widgets' },
+  { id: 'letters', heading: 'Sealed letters' },
   { id: 'lost', heading: 'Lost data or passphrase' },
   { id: 'contact', heading: 'Contacting a human' },
 ];
@@ -598,6 +668,8 @@ export function Support() {
   return (
     <Document
       title="Support"
+      mood="happy"
+      face="happy"
       intro={
         <p>
           MoodPixels is made by one person, and support is a real inbox rather than a ticket system. Most
@@ -622,7 +694,7 @@ export function Support() {
           <li>Sign in with a Google account so Firebase can register you as a tester.</li>
           <li>Accept the invitation, then download and install the APK it offers.</li>
           <li>
-            You will be notified when new builds ship. There is no iOS build, and no Play Store listing yet.
+            Firebase lets testers know when there is a new build to install. There is no iOS build, and no Play Store listing yet.
           </li>
         </ol>
         <p className="doc-note">
@@ -650,17 +722,18 @@ export function Support() {
           quick:
         </p>
         <ol className="doc-steps">
-          <li>On the old phone, go to Settings → Backup and export your journal.</li>
+          <li>On the old phone, go to Settings → Backup and restore and export your journal.</li>
           <li>
             Set a passphrase if the file will travel through cloud storage, email, or a messaging app. Store
             that passphrase in a password manager.
           </li>
           <li>Move the file to the new phone however you like.</li>
-          <li>Install MoodPixels there, then use Settings → Backup to import the file.</li>
+          <li>Install MoodPixels there, then use Settings → Backup and restore to import the file.</li>
         </ol>
         <p>
-          Importing validates the file before it touches your data, so a corrupted or tampered-with backup
-          is rejected rather than half-applied.
+          Importing validates the file before it touches your data, so a damaged backup is rejected rather than half-applied. Encrypted backups are also checked for
+          tampering. A backup holds your days, moods, tags, notes, and letters. Set your name, theme, reminder,
+          and app lock again on the new phone.
         </p>
       </Section>
 
@@ -682,8 +755,9 @@ export function Support() {
 
       <Section id="lock" heading="App lock and biometrics">
         <p>
-          The app lock uses your device’s own biometric authentication, so it requires a screen lock and at
-          least one enrolled fingerprint or face. If the option is unavailable, set those up in Android
+          To turn on the app lock, your phone needs a screen lock and at least one enrolled fingerprint or face.
+          Android then accepts either that or your phone’s PIN, pattern, or password, so anyone who knows your
+          phone’s PIN can also open MoodPixels. Screenshots of the app are blocked while the lock is on. If the option is unavailable, set those up in Android
           settings first.
         </p>
         <p>
@@ -693,15 +767,33 @@ export function Support() {
         </p>
       </Section>
 
+      <Section id="widgets" heading="Widgets">
+        <p>
+          Touch and hold an empty part of your home screen, choose Widgets, then find MoodPixels. If a widget asks you to open MoodPixels, open the app once so it can hand over your days.
+        </p>
+        <ul>
+          <li>With the app lock on, widgets hide your moods until you allow them in Settings → Widgets.</li>
+          <li>Notes stay off widgets unless you turn them on in the same place.</li>
+          <li>If a widget looks out of date, open the app. Battery saving can delay its own refresh.</li>
+        </ul>
+      </Section>
+
+      <Section id="letters" heading="Sealed letters">
+        <p>
+          The app keeps a sealed letter closed until the date, the good day, or the hard day you chose. Letters
+          are part of your backups, so they can move to a new phone. A backup without a passphrase contains
+          the text of sealed letters.
+        </p>
+      </Section>
+
       <Section id="lost" heading="Lost data or passphrase">
         <p>
-          We cannot recover either. There is no server-side copy of your journal, and backup passphrases are
+          We cannot recover either. We hold no copy of your journal, and backup passphrases are
           never stored or transmitted — which is exactly what makes an encrypted backup meaningful, and also
           what makes it unrecoverable.
         </p>
         <p>
-          If a backup file still exists and you remember the passphrase, importing it will restore
-          everything in it. If the passphrase is gone, the file cannot be decrypted by any means available to
+          If a backup file still exists and you remember the passphrase, importing it can restore the days, moods, tags, and letters in it. If the passphrase is gone, the file cannot be decrypted by any means available to
           us. The practical protection is to export regularly and keep passphrases in a password manager.
         </p>
       </Section>
@@ -733,11 +825,11 @@ export function Support() {
 
 export function NotFound() {
   return (
-    <main id="main-content" className="notfound">
+    <main id="main-content" className="notfound" data-mood="sad">
       <div className="shell">
-        <p className="pill">
-          <span className="tiny-pixel" aria-hidden="true" /> 404
-        </p>
+        <span className="doc-face" aria-hidden="true">
+          <MoodFace emotion="sad" size={148} />
+        </span>
         <h1>This page wandered off.</h1>
         <p className="lede">
           The link may be old, or slightly mistyped. The grid is still where you left it.

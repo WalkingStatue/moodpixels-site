@@ -58,21 +58,19 @@ test.describe('the preview call to action', () => {
   });
 });
 
-test.describe('the mood demo', () => {
-  test('toggles moods and reports the primary one', async ({ page }) => {
+test.describe('the mood light', () => {
+  test('picking a mood lights the page', async ({ page }) => {
     await page.goto('/');
-    const group = page.getByRole('group', { name: /try logging a mood/i });
-    const happy = group.getByRole('button', { name: 'Happy' });
-    const sad = group.getByRole('button', { name: 'Sad' });
+    const group = page.getByRole('group', { name: 'Pick a mood' });
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await expect(group.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'true');
+    const calm = await background();
 
-    await expect(happy).toHaveAttribute('aria-pressed', 'true');
-
-    await happy.click();
-    await expect(happy).toHaveAttribute('aria-pressed', 'false');
-
-    await sad.click();
-    await expect(sad).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('status')).toContainText(/Calm|Sad/);
+    await group.getByRole('button', { name: 'Sad' }).click();
+    await expect(group.getByRole('button', { name: 'Sad' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(group.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('status')).toContainText('Sad');
+    expect(await background()).not.toBe(calm);
   });
 });
 
@@ -114,7 +112,7 @@ test.describe('theme', () => {
       // No explicit choice yet, so nothing is pinned and CSS follows the system.
       await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(bg).toBe(scheme === 'dark' ? 'rgb(12, 12, 14)' : 'rgb(249, 246, 240)');
+      expect(bg).toBe(scheme === 'dark' ? 'rgb(16, 20, 20)' : 'rgb(241, 246, 246)');
 
       await context.close();
     }
@@ -150,7 +148,7 @@ test.describe('theme', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(249, 246, 240)');
+    expect(bg).toBe('rgb(241, 246, 246)');
 
     await context.close();
   });
@@ -163,10 +161,12 @@ test.describe('colour contrast', () => {
    * happened with the muted/faint text tokens. This checks both.
    */
   for (const scheme of ['light', 'dark'] as const) {
-    test(`small text meets WCAG AA in ${scheme} mode`, async ({ browser }) => {
+    for (const mood of ['Calm', 'Happy', 'In love', 'Sleepy', 'Anxious', 'Sad']) {
+    test(`small text meets WCAG AA in ${scheme} mode, lit by ${mood}`, async ({ browser }) => {
       const context = await browser.newContext({ colorScheme: scheme });
       const page = await context.newPage();
       await page.goto('/');
+      await page.getByRole('button', { name: mood }).click();
 
       const failures = await page.evaluate(() => {
         // Chrome serialises color-mix() as `color(srgb 0.97 0.96 0.94 / 0.88)`,
@@ -199,6 +199,9 @@ test.describe('colour contrast', () => {
          */
         const backgroundOf = (el: Element | null): number[] => {
           if (!el) return [255, 255, 255];
+          // On a gradient, measure against its first colour: the strongest part of the light.
+          const first = getComputedStyle(el).backgroundImage.match(/gradient\(.*?((?:rgb|hsl|color)a?\([^)]*\))/)?.[1];
+          if (first) return toRGBA(first).slice(0, 3);
 
           const [r, g, b, a] = toRGBA(getComputedStyle(el).backgroundColor);
           if (a === 0) return backgroundOf(el.parentElement);
@@ -236,6 +239,7 @@ test.describe('colour contrast', () => {
       expect(failures, `low-contrast text in ${scheme} mode`).toEqual([]);
       await context.close();
     });
+    }
   }
 });
 

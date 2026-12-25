@@ -51,10 +51,16 @@ Light and dark, mirroring the app's Appearance setting: follow the system, or pi
 The choice is stored in `localStorage` and applied as `data-theme` on `<html>`, with an
 inline script in `index.html` running before first paint so there is no flash.
 
-Colour tokens in `src/styles.css` are the app's own palette from its `lib/theme.ts`.
-Dark values are defined for *both* `prefers-color-scheme` (guarded by
-`:root:not([data-theme='light'])`) and `[data-theme='dark']`, so the system preference
-and an explicit choice can never disagree.
+**The mood light.** The palette in `src/styles.css` is built from one hue and one strength, using the
+same fixed lightness steps as `buildPalette` in the app's `lib/theme.ts`. Picking a face in the hero sets
+`data-mood` on `<html>`, which changes only those two values. The tests check contrast for every mood in
+light and dark. The font is MoodPixels Sans, cut down to Latin for the web; `OFL.txt` ships beside it.
+
+### Screenshots
+
+`public/shots/` holds real screenshots, one light and one dark for each name in `src/shots.tsx`. They come
+from MoodPixels Dev filled with a **made-up** journal. Never use anyone's real journal, and paint over the
+status bar so no notifications are published.
 
 ## Deployment
 
