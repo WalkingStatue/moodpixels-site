@@ -93,8 +93,7 @@ export function Privacy() {
       intro={
         <p>
           MoodPixels keeps your mood journal on your phone and never sends it to us. This policy explains the
-          information that is involved anyway: when you install the app, receive an update, back up your
-          phone or your journal, or visit this website.
+          information that is involved anyway: when you install the app, receive an update, create a backup, or visit this website.
         </p>
       }
       sections={PRIVACY_SECTIONS}
@@ -121,8 +120,8 @@ export function Privacy() {
             where it goes.
           </li>
           <li>
-            <strong>Android may back up your phone.</strong> If you use Google’s device backup, it can include
-            MoodPixels. You control that in Android settings.
+            <strong>No cloud copy.</strong> MoodPixels turns off Android’s cloud backup for itself, so if you lose
+            your phone you need a backup you exported.
           </li>
         </ul>
         <p className="doc-note">
@@ -168,9 +167,10 @@ export function Privacy() {
         </p>
         <h3>Android’s own backup</h3>
         <p>
-          Android can back up app data to your Google account and copy it to a new phone during setup. If
-          that is turned on, it can include your MoodPixels journal. This is done by Android and Google, not
-          by us, and we cannot see it. You can turn it off in your phone’s backup settings.
+          Android can back up app data to your Google account. MoodPixels turns this off for itself. Early
+          preview versions did not, so if you used one with Android backup on, an older copy may remain in your
+          Google account until it is deleted there. Some phones can also copy apps and their data straight to a
+          new phone during setup, which can include your journal. We cannot see either copy.
         </p>
         <p>
           Because there is no cloud journal, we hold no copy of any of this to access,
@@ -198,7 +198,7 @@ export function Privacy() {
       <Section id="backups" heading="Backups you create">
         <p>
           You can export your journal as a JSON file. Exporting is always something you start; the app never
-          makes one of these files on its own. Android’s device backup, described above, is separate.
+          makes one of these files on its own. 
         </p>
         <p>
           When you set a passphrase, the file is encrypted on your device before it is written: the key is
@@ -329,8 +329,7 @@ export function Privacy() {
         <p>
           In practice, most of these are exercised directly in the app rather than by asking us, because we do not hold your journal: your entries are on your device, you can edit or delete any of them,
           export them in a portable JSON format, turn reminders and the app lock off, and remove the journal from this phone by clearing the app’s
-          data or uninstalling it. That does not remove backups you exported, images you saved or shared, or a
-          copy in Android’s own backup.
+          data or uninstalling it. That does not remove backups you exported, images you saved or shared, or an older copy from an early preview in Android’s own backup.
         </p>
         <p>
           For anything involving the preview programme — for example removing your tester email address —
@@ -342,7 +341,7 @@ export function Privacy() {
       <Section id="retention" heading="Retention">
         <p>
           Journal data is retained on your device for as long as you keep it, and is deleted when you delete
-          it or uninstall the app. A copy in Android’s own backup is kept by Google under your account settings. We
+          it or uninstall the app. An older copy from an early preview may remain in Android’s own backup, as described above. We
           do not hold copies, so there is nothing for us to retain or purge.
           Google keeps tester records for Firebase App Distribution until we delete them. Email us to be removed;
           Google may take up to 180 days to finish. Support email is kept only as long as needed to resolve your query and to keep a record of
@@ -534,7 +533,7 @@ export function Terms() {
       <Section id="data-loss" heading="Backups and data loss">
         <p>
           Your journal lives on your phone. It can be lost if you uninstall the app, clear its
-          data, lose or reset the device, or if the device fails. Android’s own backup may hold a copy, but do not rely on it. Export backups regularly; doing so is
+          data, lose or reset the device, or if the device fails. MoodPixels is not included in Android’s cloud backup. Export backups regularly; doing so is
           your responsibility.
         </p>
         <p>
@@ -615,7 +614,7 @@ export function Terms() {
       <Section id="termination" heading="Termination">
         <p>
           You may end this agreement at any time by uninstalling the app; nothing further is required. This removes the journal from the app on that phone, but not backups you
-          exported, images you saved, or a copy in Android’s own backup. We may suspend or terminate your access to preview builds, or discontinue
+          exported, images you saved, or an older copy from an early preview in Android’s own backup. We may suspend or terminate your access to preview builds, or discontinue
           the preview programme, if you breach these terms or if we stop distributing the app.
         </p>
         <p>

@@ -16,7 +16,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     'Where is my journal stored?',
-    'In a SQLite database on your own device. We never receive it, so we cannot read it. If Android’s own device backup is on, Google may keep a copy in your account.',
+    'In a SQLite database on your own device. We never receive it, so we cannot read it, and MoodPixels turns off Android’s cloud backup for itself. That means the backup you export is the one to keep safe.',
   ],
   [
     'Can I log more than one mood a day?',
