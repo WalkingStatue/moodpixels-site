@@ -11,12 +11,13 @@ import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const APP = process.env.APP_REPO ?? '..';
+const ICONS = process.env.APP_ICONS ?? `${APP}/assets/images`;
 const OUT = 'public';
 
 /** [source, basename, sizes] — sizes are square edge lengths in px. */
 const JOBS = [
-  [`${APP}/assets/images/MoodPixels_Icon_Light_Final.png`, 'moodpixels-icon', [128]],
-  [`${APP}/assets/images/icon-dark.png`, 'moodpixels-icon-dark', [128]],
+  [`${ICONS}/icon.png`, 'moodpixels-icon', [128]],
+  [`${ICONS}/icon-dark.png`, 'moodpixels-icon-dark', [128]],
 ];
 
 await mkdir(OUT, { recursive: true });
@@ -30,14 +31,14 @@ for (const [src, name, sizes] of JOBS) {
 }
 
 // Favicons and PWA icons from the light master.
-const master = `${APP}/assets/images/MoodPixels_Icon_Light_Final.png`;
+const master = `${ICONS}/icon.png`;
 for (const size of [16, 32, 180, 192, 512]) {
   await sharp(master).resize(size, size).png({ compressionLevel: 9 }).toFile(`${OUT}/icon-${size}.png`);
 }
 
-// Open Graph card sits on the app's cream background at the standard 1200×630.
+// Open Graph card sits on the icon's peach at the standard 1200×630.
 await sharp({
-  create: { width: 1200, height: 630, channels: 4, background: '#F9F6F0' },
+  create: { width: 1200, height: 630, channels: 4, background: '#FFB07C' },
 })
   .composite([{ input: await sharp(master).resize(360, 360).png().toBuffer(), top: 135, left: 420 }])
   .png({ compressionLevel: 9 })

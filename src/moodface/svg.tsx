@@ -27,4 +27,5 @@ export const G = (p: ComponentPropsWithoutRef<'g'>) => <g {...p} />;
 export const Defs = (p: ComponentPropsWithoutRef<'defs'>) => <defs {...p} />;
 export const LinearGradient = (p: ComponentPropsWithoutRef<'linearGradient'>) => <linearGradient {...p} />;
 export const RadialGradient = (p: ComponentPropsWithoutRef<'radialGradient'>) => <radialGradient {...p} />;
+export const Rect = (p: ComponentPropsWithoutRef<'rect'>) => <rect {...p} />;
 export const Stop = (p: ComponentPropsWithoutRef<'stop'>) => <stop {...p} />;

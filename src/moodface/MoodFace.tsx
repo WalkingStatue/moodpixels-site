@@ -1,5 +1,6 @@
 import React, { useId, useMemo } from 'react';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from './svg';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from './svg';
+import { FaceShell, shellPalette } from './FaceShell';
 import { Eyes } from './parts/Eyes';
 import { Eyebrows } from './parts/Eyebrows';
 import { Mouth } from './parts/Mouth';
@@ -7,10 +8,18 @@ import { Details } from './parts/Details';
 import { emotionMap } from './emotionMap';
 import { moodColors } from './moodColors';
 import { darkenColor, lightenColor, mixColors, preferredTextOn, NEAR_BLACK } from '../lib/color';
+import { useWorld } from '../lib/themeStore';
+import { worlds } from '../lib/worlds';
 import type { FacePalette, MoodFaceProps } from './types';
 
 /** Below this size the 3D layers are sub-pixel, so we render flat instead. */
 const FLAT_THRESHOLD = 28;
+
+const FEATURE_TRANSFORMS = {
+  origami: 'translate(9 16) scale(0.82)',
+  bot: 'translate(12 17) scale(0.76)',
+  bloom: 'translate(12 14) scale(0.76)',
+};
 
 /**
  * Derive every color the face needs from one base hex.
@@ -42,13 +51,25 @@ function buildPalette(base: string): FacePalette {
  * <MoodFace emotion="happy" size={48} />
  * <MoodFace emotion="sad" color="#7BA7CC" size={24} />
  */
-export const MoodFace = React.memo(function MoodFace({
+export const MoodFace = React.memo(function MoodFace({ size = 32, style, ...art }: MoodFaceProps) {
+  if (!emotionMap[art.emotion]) return null;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100" style={style}>
+      <MoodFaceArt size={size} {...art} />
+    </Svg>
+  );
+});
+
+/** The face alone, in a 100 x 100 space, for drawing inside a larger Svg. */
+export function MoodFaceArt({
   emotion,
   color,
   size = 32,
   variant = '3d',
-  style,
-}: MoodFaceProps) {
+  faceStyle: chosenStyle,
+}: Omit<MoodFaceProps, 'style'>) {
+  const worldStyle = worlds[useWorld()].faceStyle;
+  const faceStyle = chosenStyle ?? worldStyle;
   const config = emotionMap[emotion];
   const faceColor = color ?? moodColors[emotion];
 
@@ -56,7 +77,11 @@ export const MoodFace = React.memo(function MoodFace({
   // share a <Defs> id, or one will paint with the other's gradient.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 
-  const palette = useMemo(() => buildPalette(faceColor), [faceColor]);
+  const shell = faceStyle === 'origami' || faceStyle === 'bot' || faceStyle === 'bloom' ? faceStyle : null;
+  const palette = useMemo(
+    () => shell ? shellPalette(faceColor, shell) : buildPalette(faceColor),
+    [faceColor, shell],
+  );
   const shading = useMemo(
     () => ({
       top: lightenColor(faceColor, 22, -4),
@@ -71,13 +96,43 @@ export const MoodFace = React.memo(function MoodFace({
 
   if (!config) return null;
 
-  const is3d = variant === '3d' && size >= FLAT_THRESHOLD;
+  const is3d = faceStyle === 'classic' && variant === '3d' && size >= FLAT_THRESHOLD;
   const orbId = `mf-orb-${uid}`;
   const occId = `mf-occ-${uid}`;
 
+  const features = (
+    <>
+      <Eyebrows variant={config.eyebrows} color={palette.stroke} />
+      <Eyes variant={config.eyes} palette={palette} />
+      <Mouth variant={config.mouth} palette={palette} />
+
+      {config.details && config.details.length > 0 ? (
+        <Details variants={config.details} palette={palette} />
+      ) : null}
+    </>
+  );
+
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" style={style}>
-      {is3d ? (
+    <>
+      {shell ? (
+        <FaceShell variant={shell} color={faceColor} palette={palette} />
+      ) : faceStyle === 'pixel' ? (
+        <>
+          <Path d="M20 5H80V12H89V21H96V79H89V88H80V95H20V88H11V79H4V21H11V12H20Z" fill={faceColor} />
+          <Path d="M20 15H77V22H23V36H16V22H20Z" fill={shading.top} />
+          <Path d="M82 61H89V79H80V88H22V81H76V74H82Z" fill={shading.low} />
+        </>
+      ) : faceStyle === 'doodle' ? (
+        <>
+          <Path
+            d="M46 6C69 2 90 20 93 43C99 67 82 91 57 94C34 99 9 81 6 56C2 32 19 9 46 6Z"
+            fill={shading.top}
+            stroke={palette.stroke}
+            strokeWidth={3}
+          />
+          <Path d="M19 37Q22 24 34 18M72 80L82 70M79 82L86 75" stroke={palette.stroke} strokeWidth={2} strokeLinecap="round" fill="none" />
+        </>
+      ) : is3d ? (
         <>
           <Defs>
             <RadialGradient id={orbId} cx="34%" cy="27%" r="82%">
@@ -126,14 +181,7 @@ export const MoodFace = React.memo(function MoodFace({
         <Circle cx={50} cy={50} r={46} fill={faceColor} />
       )}
 
-      {/* Facial features */}
-      <Eyebrows variant={config.eyebrows} color={palette.stroke} />
-      <Eyes variant={config.eyes} palette={palette} />
-      <Mouth variant={config.mouth} palette={palette} />
-
-      {config.details && config.details.length > 0 ? (
-        <Details variants={config.details} palette={palette} />
-      ) : null}
-    </Svg>
+      {shell ? <G transform={FEATURE_TRANSFORMS[shell]}>{features}</G> : features}
+    </>
   );
-});
+}

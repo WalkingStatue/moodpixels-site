@@ -43,6 +43,17 @@ export function preferredTextOn(hex: string): typeof NEAR_BLACK | typeof NEAR_WH
   return contrastRatio(hex, NEAR_BLACK) >= contrastRatio(hex, NEAR_WHITE) ? NEAR_BLACK : NEAR_WHITE;
 }
 
+/**
+ * Black or white for one small label drawn across several colours.
+ *
+ * True black, not NEAR_BLACK: on a mid-tone, near-black and white both fall
+ * short of 4.5:1, while one of black and white always reaches it.
+ */
+export function preferredTextAcross(hexes: readonly string[]): string {
+  const worst = (text: string) => Math.min(...hexes.map((hex) => contrastRatio(hex, text)));
+  return worst('#000000') >= worst('#FFFFFF') ? '#000000' : '#FFFFFF';
+}
+
 // ─── HSL helpers (used by MoodFace) ─────────────────────────────────────────
 
 /** Convert a hex color to [h, s, l] where h is 0-360, s/l are 0-100. */
