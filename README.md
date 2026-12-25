@@ -58,7 +58,7 @@ light and dark. The font is MoodPixels Sans, cut down to Latin for the web; `OFL
 
 ### Screenshots
 
-`public/shots/` holds real screenshots, one light and one dark for each name in `src/shots.tsx`. They come
+`public/shots/` holds real screenshots, one light and one dark for each name in `src/shots.tsx`, plus the widgets, cut out so no wallpaper shows. They come
 from MoodPixels Dev filled with a **made-up** journal. Never use anyone's real journal, and paint over the
 status bar so no notifications are published.
 

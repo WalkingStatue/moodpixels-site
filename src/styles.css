@@ -260,6 +260,8 @@ img, svg { display: block; max-width: 100%; }
 .split-copy p { color: var(--muted); font-size: 1.1rem; }
 .flip .split-copy { order: 2; justify-self: end; }
 
+.widgets { display: grid; gap: 20px; width: min(100%, 460px); margin-inline: auto; padding: clamp(18px, 3vw, 30px); border-radius: 40px; background: var(--accent-soft); }
+.widget img { width: 100%; height: auto; }
 .band { background: var(--band); padding: clamp(72px, 9vw, 120px) 0; }
 .band-lede { color: var(--lit); font-size: 1.1rem; max-width: 36em; margin-top: 18px; }
 .worlds { list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 36px 20px; }

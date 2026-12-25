@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { MoodFace, type EmotionName, type FaceStyle } from './moodface';
-import { Phone, type Shot } from './shots';
+import { Phone, Widget, type Shot } from './shots';
 import { androidPreview, supportEmail } from './site';
 import { FAQ } from './content';
 
@@ -111,6 +111,21 @@ export function Home() {
           </p>
         </div>
         <Phone shot="letters" alt="A sealed letter waiting in MoodPixels" />
+      </section>
+
+      <section className="section shell split flip">
+        <div className="split-copy">
+          <h2>Keep it on your home screen</h2>
+          <p>
+            See your year each time you unlock your phone, or tap a face to open today’s check-in with that
+            mood picked. Nothing is saved until you say so.
+          </p>
+          <p>With app lock on, widgets hide your moods unless you allow them.</p>
+        </div>
+        <div className="widgets">
+          <Widget name="quicklog" alt="The quick log widget, with five faces to tap" />
+          <Widget name="year" alt="The year widget, showing 341 colored days" />
+        </div>
       </section>
 
       <section className="band">
